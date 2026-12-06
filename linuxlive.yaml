@@ -1,15 +1,20 @@
-# Your distro. Change anything here, commit, and GitHub Actions builds it.
-# Every option is explained at
-# https://docs.linuxlive.com/spec/reference/
+# ZenOS, made with the linuxlive.com wizard on 2026-12-06.
+# Build it in your own GitHub from https://github.com/Eric-Ness/linuxlive-distro (see README.md)
 schema_version: 1
-name: My Distro          # up to 40 characters; shown in the boot menu and About screen
-version: "0.1"           # keep the quotes
-base: ubuntu             # ubuntu or fedora
-desktop: cinnamon        # gnome, kde or cinnamon
-apps:                    # from Flathub; app ids: https://docs.linuxlive.com/spec/catalog/
+name: "ZenOS"
+version: "2.0"
+base: ubuntu
+desktop: cinnamon
+apps:
   - firefox
-  - vlc
 branding:
-  wallpaper: assets/wallpaper.png   # PNG, at least 1280x720, with one strong colour
-  logo: assets/logo.png             # square PNG of 128, 256 or 512 pixels
-  accent_color: "#c2185b"           # used by KDE and GNOME; keep the quotes
+  wallpaper: assets/wallpaper.png
+  logo: assets/logo.png
+  accent_color: "#e0661f"
+settings:
+  timezone: Asia/Kolkata
+  autologin: true
+  dock:
+    - firefox
+firefox:
+  homepage: "https://www.google.com"
