@@ -1,44 +1,64 @@
 # ZenOS
 
-Your distro kit from linuxlive.com: the spec that describes ZenOS
-and its art.
+**A clean, Ubuntu-based Linux distribution built around simplicity and a focused desktop experience.**
 
-    linuxlive.yaml          the spec
-    assets/                 wallpaper and logo
+ZenOS is a personal Linux distribution project. It brings together an Ubuntu base, the Cinnamon desktop, Firefox, and custom ZenOS branding in a reproducible live ISO.
 
-## Build it in your own GitHub (no Linux needed)
+## Project details
 
-1. Open https://github.com/Eric-Ness/linuxlive-distro, click "Use this
-   template", then "Create a new repository". Keep it public: builds are
-   free and the ISO can be downloaded.
-2. In your new repository choose "Add file", then "Upload files", and drop
-   in everything from this kit except this README (linuxlive.yaml and its
-   folders). They replace the template's example. Commit.
-3. Open the Actions tab. The build takes about 20 minutes for Ubuntu and 40
-   for Fedora; it boots the ISO five ways and checks it against your spec.
-4. Open the finished run and download "iso-zenos" under Artifacts: a zip
-   with zenos.iso and its checksum.
+| Component | Configuration |
+|---|---|
+| Distribution | ZenOS |
+| Version | 2.0 |
+| Base system | Ubuntu |
+| Desktop environment | Cinnamon |
+| Default browser | Firefox |
+| Time zone | Asia/Kolkata |
+| Login | Automatic login enabled |
+| Build system | LinuxLive |
 
-## Or build it on your own Linux machine
+## Repository structure
 
-Building locally needs root, podman, QEMU and a few ISO tools; see
-https://docs.linuxlive.com/spec/building-locally/ for the full list.
+```text
+ZenOS/
+├── .github/
+│   └── workflows/
+│       └── build.yml
+├── assets/
+│   ├── logo.png
+│   └── wallpaper.png
+├── vendor/
+│   └── linuxlive/       # Pinned LinuxLive build-engine submodule
+├── .gitmodules
+├── linuxlive.yaml      # ZenOS build specification
+├── SOURCE_CODE.md      # Source layout and build documentation
+└── README.md
+```
 
-    git clone https://github.com/Eric-Ness/linuxlive
-    cd linuxlive
-    python -m pip install -r requirements.txt
-    python -m linuxlive validate ../zenos/linuxlive.yaml
-    python -m linuxlive compile ../zenos/linuxlive.yaml -o build/ctx
-    sudo podman build -t localhost/zenos build/ctx
-    sudo bash scripts/assemble-iso.sh build/ctx localhost/zenos build/zenos.iso
+## Build ZenOS
 
-## Then boot it
+ZenOS is built automatically with GitHub Actions.
 
-Put the ISO on a USB stick and start a PC from it: https://linuxlive.com/learn/
-If something goes wrong: https://docs.linuxlive.com/help/failed-builds/
+1. Open the **Actions** tab in this repository.
+2. Select the **build** workflow.
+3. Run the workflow manually, or push a change to the `main` branch.
+4. When the workflow completes, open the successful run.
+5. Download the `iso-zenos` artifact.
 
-## Show where it came from
+The workflow validates the distribution specification, builds the system image, assembles the ISO, and runs automated boot, persistence, and installation checks.
 
-Paste this into your repository's README for a "Built with linuxlive" badge:
+[View GitHub Actions builds](https://github.com/omshukla-tech/ZenOS/actions/workflows/build.yml)
 
-    [![Built with linuxlive](https://linuxlive.com/badge.svg)](https://linuxlive.com/)
+## Build locally
+
+The local build process uses the LinuxLive build engine. See [SOURCE_CODE.md](SOURCE_CODE.md) for the repository source layout and the upstream local-build documentation.
+
+## Source and acknowledgements
+
+ZenOS uses the [LinuxLive build engine](https://github.com/Eric-Ness/linuxlive) to assemble its live system image. The distribution is based on Ubuntu and includes upstream components such as the Linux kernel, Cinnamon, and Firefox.
+
+ZenOS configuration and branding are maintained in this repository. Upstream components retain their respective licenses and copyrights.
+
+## License
+
+See [LICENSE](LICENSE) for the license applying to this repository's project content. Individual upstream components are distributed under their own licenses.
