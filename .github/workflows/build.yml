@@ -1,29 +1,23 @@
-# Builds linuxlive.yaml into a live ISO, boots it five ways in QEMU and checks
-# it against the spec. Runs on every push to main, once a month (so the ISO
-# gets the newest packages and security fixes), and by hand from the Actions
-# tab (Run workflow). Download the ISO from the finished run's Artifacts.
-#
-# To build with a newer linuxlive release, change @v0.9.6 below.
+# Build the ZenOS live ISO and run LinuxLive's automated validation.
+# ISO artifacts are retained for 30 days; documentation-only changes do not rebuild.
 name: build
 
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md]
-  # Monthly rebuild: the 7th at 06:41 UTC. GitHub pauses it after 60 days
-  # without a commit: Enable workflow in the Actions tab, or Rebuild now on
-  # linuxlive.com's My distros page, turns it back on.
+    paths-ignore:
+      - README.md
+      - SOURCE_CODE.md
+      - docs/**
   schedule:
     - cron: "41 6 7 * *"
   workflow_dispatch:
 
+# Ubuntu-based ZenOS installs from the ISO; it does not publish or pull a GHCR image.
+# Keep the token read-only.
 permissions:
   contents: read
-  # Fedora-based distros: the build publishes its system image to this
-  # repository's packages (ghcr.io), which the installer and updates use.
-  packages: write
 
-# A new push cancels a build still running for an older one.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -33,4 +27,5 @@ jobs:
     uses: Eric-Ness/linuxlive/.github/workflows/build.yml@v0.9.6
     with:
       spec: linuxlive.yaml
-      publish-image: true
+      keep-iso: true
+      iso-retention-days: 30
