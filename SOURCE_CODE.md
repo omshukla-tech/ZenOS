@@ -1,58 +1,47 @@
-# ZenOS Source Code
+# ZenOS — Source Code
 
-ZenOS is a custom Ubuntu-based live Linux distribution using Cinnamon desktop.
+ZenOS is an Ubuntu-based Linux distribution with the Cinnamon desktop and ZenOS branding. This document describes the source files included in this repository and how the project is built.
 
-It is not a separately written Linux kernel or an operating system built from scratch.
+## Project source
 
-## ZenOS configuration
+| Path | Purpose |
+| --- | --- |
+| `linuxlive.yaml` | ZenOS 2.0 system and desktop configuration |
+| `assets/logo.png` | ZenOS logo |
+| `assets/wallpaper.png` | ZenOS desktop wallpaper |
+| `.github/workflows/build.yml` | Automated ISO build workflow |
+| `docs/INSTALLATION.md` | Installation instructions |
+| `vendor/linuxlive/` | Included LinuxLive build-engine source snapshot |
 
-- `linuxlive.yaml`: Ubuntu base, Cinnamon desktop, Firefox, version 2.0, timezone and branding configuration.
-- `assets/logo.png`: ZenOS logo.
-- `assets/wallpaper.png`: ZenOS wallpaper.
-- `.github/workflows/build.yml`: GitHub Actions build workflow.
-- `docs/INSTALLATION.md`: Installation documentation.
+## Included build-engine source
 
-## Included LinuxLive source
+The complete LinuxLive v0.9.6 source snapshot is stored directly in `vendor/linuxlive/`. It includes the Python package, build and ISO assembly scripts, tests, examples, and upstream documentation.
 
-The LinuxLive build-engine source is included directly in:
+- Version: `v0.9.6`
+- Resolved commit: `631e8763f3e808708a89b1aa96e782dcd07a5552`
+- License: `GPL-3.0-or-later`
 
-`vendor/linuxlive/`
+The original license and copyright notices are preserved in `vendor/linuxlive/LICENSE`. LinuxLive is third-party code included as part of the ZenOS build source; it is not represented as code originally authored by ZenOS.
 
-Upstream repository:
-https://github.com/Eric-Ness/linuxlive
+## Build
 
-Release: v0.9.6
+The ZenOS configuration is defined in `linuxlive.yaml`. The GitHub Actions entry point is `.github/workflows/build.yml`.
 
-Annotated tag object:
-a95ddec65aa336841a9f4b94996daec8d8089ac5
+**Current CI behaviour:** the workflow calls the LinuxLive reusable GitHub Actions workflow pinned to `v0.9.6`. The matching LinuxLive source snapshot is also included in `vendor/linuxlive/` for source access and local development. The current CI workflow has not yet been changed to execute the vendored copy.
 
-Resolved source commit:
-631e8763f3e808708a89b1aa96e782dcd07a5552
+To get the project source:
 
-License: GPL-3.0-or-later
+```bash
+git clone https://github.com/omshukla-tech/ZenOS.git
+cd ZenOS
+```
 
-The original upstream LICENSE file is preserved. LinuxLive remains the work of its original contributors.
+## System components and licensing
 
-## Other upstream components
+ZenOS uses Ubuntu as its base, Cinnamon as its desktop environment, and Firefox as an included application. The Linux kernel, Ubuntu packages, Cinnamon, Firefox, firmware, and other upstream components are obtained from their respective distribution repositories and projects during image creation; their complete source trees are not bundled in this repository.
 
-Ubuntu, Linux kernel, Cinnamon, Firefox, firmware and other system packages come from their respective upstream sources and repositories.
+Each third-party component remains subject to its own license and copyright. The top-level `LICENSE` applies to the files it covers; the LinuxLive source retains its separate GPL-3.0-or-later license.
 
-Their complete source trees are not included here. Their respective licenses and copyrights remain applicable.
+## Scope
 
-## Build process
-
-The GitHub Actions workflow currently calls the LinuxLive reusable workflow pinned to v0.9.6:
-
-https://github.com/Eric-Ness/linuxlive
-
-The included `vendor/linuxlive/` directory provides the corresponding source snapshot for inspection and local development.
-
-Build workflow:
-https://github.com/omshukla-tech/ZenOS/actions
-
-## Important distinction
-
-The ISO is the compiled operating-system image.
-
-This repository contains ZenOS configuration and branding, the LinuxLive source snapshot, and build automation. It does not claim ownership of Ubuntu, Cinnamon, Firefox or the upstream Linux kernel.
-
+The ISO is the built, bootable image. This repository contains the ZenOS configuration and branding, the included LinuxLive build-engine source snapshot, and the build automation. ZenOS is a custom Linux distribution based on Ubuntu, not a separately written kernel or an operating system built from scratch.
