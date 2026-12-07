@@ -6,7 +6,7 @@ This repository contains the ZenOS distribution configuration, project branding,
 
 | Area | Purpose |
 | --- | --- |
-| [Distribution configuration](linuxlive.yaml) | Defines the ZenOS 2.0 system and desktop setup |
+| [Distribution specification](linuxlive.yaml) | Defines the ZenOS 2.0 system and desktop setup |
 | [Project logo](assets/logo.png) | ZenOS visual identity |
 | [Desktop wallpaper](assets/wallpaper.png) | Background used by the distribution |
 | [Desktop preview](assets/desktop-preview.webp) | Full-screen screenshot of ZenOS |
