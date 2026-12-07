@@ -66,17 +66,19 @@ The project focuses on packaging a familiar Linux foundation as a distinct, boot
 
 The configuration above is defined in [`linuxlive.yaml`](linuxlive.yaml). Package versions and hardware compatibility depend on the upstream repositories and the target computer.
 
-## Visual identity
+## Desktop preview
 
 <p align="center">
-  <img src="assets/wallpaper.png" alt="ZenOS desktop wallpaper" width="900">
+  <img src="assets/desktop-preview.webp" alt="Full ZenOS 2.0 Cinnamon desktop screenshot showing the red sports-car wallpaper, bottom panel, application launchers, system tray and clock" width="100%">
 </p>
 
 <p align="center">
-  <sub>ZenOS wallpaper included in the distribution.</sub>
+  <sub>ZenOS 2.0 running on the Cinnamon desktop. This is a full-screen capture of the desktop—not a standalone wallpaper image.</sub>
 </p>
 
-The repository keeps the distribution's logo and wallpaper in [`assets/`](assets/). These files are referenced by the build specification and are separate from the upstream LinuxLive build engine.
+The screenshot shows the complete desktop presentation: the ZenOS-branded menu at the left of the bottom panel, file manager and Firefox launchers, plus the system tray, volume control and clock on the right. The background is the wallpaper used to give the desktop its visual identity, while the panel keeps everyday application access and system indicators visible.
+
+The repository keeps the original build wallpaper and logo in [`assets/`](assets/). The full desktop capture is stored separately as [`assets/desktop-preview.webp`](assets/desktop-preview.webp), so the screenshot does not replace or alter the wallpaper file referenced by the build specification.
 
 ## Download
 
@@ -144,7 +146,8 @@ ZenOS/
 │       └── build.yml          # GitHub Actions entry point
 ├── assets/
 │   ├── logo.png               # ZenOS logo
-│   └── wallpaper.png          # ZenOS wallpaper
+│   ├── wallpaper.png          # Wallpaper used by the ISO build
+│   └── desktop-preview.webp   # Full Cinnamon desktop screenshot
 ├── docs/
 │   └── INSTALLATION.md        # USB and installation guide
 ├── vendor/
@@ -167,7 +170,7 @@ This repository distinguishes ZenOS-specific configuration and assets from third
 | Component | Location / source | Notes |
 | --- | --- | --- |
 | ZenOS build specification | [`linuxlive.yaml`](linuxlive.yaml) | Defines the current distribution configuration |
-| ZenOS branding | [`assets/`](assets/) | Logo and wallpaper |
+| ZenOS visual assets | [`assets/`](assets/) | Logo, build wallpaper and full desktop screenshot |
 | Build workflow | [`.github/workflows/build.yml`](.github/workflows/build.yml) | Calls the pinned LinuxLive reusable workflow |
 | LinuxLive build engine | [`vendor/linuxlive/`](vendor/linuxlive/) | Upstream v0.9.6 source snapshot |
 | Ubuntu, kernel, Cinnamon and Firefox | Their respective upstream projects and Ubuntu repositories | Not copied in full into this repository |
