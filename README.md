@@ -53,7 +53,7 @@ The project is developed as a reproducible distribution: its configuration, visu
 | Login | Automatic login enabled |
 | Brand accent | `#E0661F` |
 
-The complete distribution configuration is maintained in the [build specification](linuxlive.yaml). Hardware compatibility may vary by computer and firmware.
+The complete distribution configuration is maintained in the [distribution specification](linuxlive.yaml). Hardware compatibility may vary by computer and firmware.
 
 ## Desktop preview
 
