@@ -28,6 +28,8 @@
   &nbsp; · &nbsp;
   <a href="docs/INSTALLATION.md">Installation guide</a>
   &nbsp; · &nbsp;
+  <a href="website/">Website files</a>
+  &nbsp; · &nbsp;
   <a href="SOURCE_CODE.md">Source code</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/omshukla-tech/ZenOS/actions">Build history</a>
