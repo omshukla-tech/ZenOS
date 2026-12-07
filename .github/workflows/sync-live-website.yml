@@ -1,0 +1,135 @@
+name: Sync published ZenOS website
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-live-website.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-live-website
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    name: Mirror production website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download the published website
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urljoin, urlparse, unquote
+          from urllib.request import Request, urlopen
+          import re
+
+          BASE = "https://zenos.antideploy.app/"
+          ROOT = Path("website")
+          ORIGIN = urlparse(BASE).netloc
+
+          class AssetParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = set()
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  for key in ("src", "href"):
+                      value = attrs.get(key, "")
+                      if value:
+                          self.refs.add(value)
+
+          def get(url):
+              req = Request(url, headers={"User-Agent": "ZenOS-Website-Mirror/1.0"})
+              with urlopen(req, timeout=30) as response:
+                  return response.read(), response.headers.get("Content-Type", "")
+
+          html_bytes, _ = get(BASE)
+          html = html_bytes.decode("utf-8")
+          parser = AssetParser()
+          parser.feed(html)
+
+          resources = set()
+          for ref in parser.refs:
+              absolute = urljoin(BASE, ref)
+              parsed = urlparse(absolute)
+              if parsed.netloc == ORIGIN and (parsed.path == "/favicon.svg" or parsed.path.startswith("/assets/")):
+                  resources.add(parsed.path)
+
+          # Discover fonts and image assets referenced inside the downloaded CSS and JS.
+          pending = list(resources)
+          downloaded = {}
+          while pending:
+              path = pending.pop()
+              if path in downloaded:
+                  continue
+              data, content_type = get(urljoin(BASE, path))
+              downloaded[path] = (data, content_type)
+              if path.endswith((".js", ".css")):
+                  text = data.decode("utf-8", errors="replace")
+                  for match in re.findall(r"/assets/[A-Za-z0-9_./@+-]+", text):
+                      if match not in downloaded and match not in resources:
+                          resources.add(match)
+                          pending.append(match)
+
+          ROOT.mkdir(parents=True, exist_ok=True)
+          (ROOT / ".nojekyll").write_text("", encoding="utf-8")
+
+          # Make root-relative production URLs work from the /website/ subdirectory.
+          html = html.replace('href="/', 'href="./').replace('src="/', 'src="./')
+          html = html.replace('content="/assets/', 'content="./assets/')
+          html = html.replace('"/assets/', '"./assets/').replace("'/assets/", "'./assets/")
+          (ROOT / "index.html").write_text(html, encoding="utf-8")
+
+          for path, (data, content_type) in downloaded.items():
+              relative = "favicon.svg" if path == "/favicon.svg" else path.lstrip("/")
+              target = ROOT / unquote(relative)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if path.endswith(".js"):
+                  data = data.replace(b"/assets/", b"./assets/")
+              elif path.endswith(".css"):
+                  # CSS files live in website/assets/, so fonts resolve relative to that folder.
+                  data = data.replace(b"/assets/", b"./")
+              target.write_bytes(data)
+
+          docs = """# ZenOS website — production build
+
+          This directory contains a static mirror of the published ZenOS website.
+
+          - Live website: https://zenos.antideploy.app/
+          - Entry point: index.html
+          - Assets: assets/
+
+          These are the compiled production HTML, JavaScript, CSS, fonts and images served by the live deployment. They are suitable for static hosting and inspection, but they are not the original editable React/Vite project source. The original source project should be added separately when available.
+
+          To refresh this mirror, run the **Sync published ZenOS website** workflow from GitHub Actions.
+          """
+          (ROOT / "README.md").write_text(docs, encoding="utf-8")
+
+          print(f"Mirrored {len(downloaded)} assets into {ROOT}/")
+          for path in sorted(downloaded):
+              print(path)
+          PY
+
+      - name: Commit website mirror
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/
+          if git diff --cached --quiet; then
+            echo "Website mirror is already up to date."
+          else
+            git commit -m "chore: add published ZenOS website"
+            git push
+          fi
