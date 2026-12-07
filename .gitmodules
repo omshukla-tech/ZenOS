@@ -1,3 +1,0 @@
-[submodule "vendor/linuxlive"]
-	path = vendor/linuxlive
-	url = https://github.com/Eric-Ness/linuxlive.git

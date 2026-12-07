@@ -1,0 +1,21 @@
+{
+  "policies": {
+    "Homepage": {
+      "URL": "https://linuxlive.com/learn/",
+      "StartPage": "homepage",
+      "Locked": false
+    },
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "DontCheckDefaultBrowser": true,
+    "SkipTermsOfUse": true,
+    "DisableProfileImport": true,
+    "UserMessaging": {
+      "SkipOnboarding": true,
+      "FeatureRecommendations": false,
+      "ExtensionRecommendations": false,
+      "MoreFromMozilla": false,
+      "UrlbarInterventions": false
+    }
+  }
+}

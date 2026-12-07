@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://linuxlive.com/schema/spec-1.json",
+  "title": "linuxlive distro spec",
+  "description": "Describes one custom distro: its base, desktop, apps and branding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "version", "base", "desktop", "branding"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this spec format.",
+      "const": 1
+    },
+    "name": {
+      "description": "Display name, shown in the boot menu, the About screen and os-release.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9 ._+-]*[A-Za-z0-9+])?$"
+    },
+    "id": {
+      "description": "Machine-friendly name used for the hostname, file names and os-release IMAGE_ID. Derived from name when omitted.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,29}$"
+    },
+    "version": {
+      "description": "Version of this distro, for example 0.1 or 2026.10.",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z.+~-]{0,19}$"
+    },
+    "base": {
+      "description": "Distribution the build starts from.",
+      "enum": ["ubuntu", "fedora"]
+    },
+    "desktop": {
+      "description": "Desktop environment.",
+      "enum": ["gnome", "kde", "cinnamon"]
+    },
+    "apps": {
+      "description": "Catalog app IDs to preinstall from Flathub.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 50,
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+    },
+    "flathub": {
+      "description": "Any other apps from Flathub, by their Flathub ID, for example org.gnome.Chess. The build checks each with Flathub's API.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 50,
+      "items": {"type": "string", "maxLength": 255, "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*){2,}$"}
+    },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wallpaper", "logo"],
+      "properties": {
+        "wallpaper": {
+          "description": "PNG or JPEG, at least 1280x720, relative to the spec file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "logo": {
+          "description": "Square PNG of 128, 256 or 512 pixels, relative to the spec file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "accent_color": {
+          "description": "Accent colour as #rrggbb.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "splash": {
+          "description": "Optional boot splash of the distro's own: a Plymouth script and the PNG images it draws, relative to the spec file. Without it, the boot splash is the logo over a spinner.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["script", "images"],
+          "properties": {
+            "script": {
+              "description": "A Plymouth script (the script plugin's language: images and sprites only, no commands).",
+              "type": "string",
+              "minLength": 1
+            },
+            "images": {
+              "description": "PNG images the script loads by file name. The logo is there too, as watermark.png.",
+              "type": "array",
+              "maxItems": 24,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "description": "How the system is set up: language, keyboard, time zone, computer name, login and the menu.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "description": "The system's language and formats, as a locale from the catalog, for example de_DE.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}_[A-Z]{2}$"
+        },
+        "keyboard": {
+          "description": "Keyboard layout, as an XKB layout from the catalog, for example de.",
+          "type": "string",
+          "pattern": "^[a-z]{2,5}$"
+        },
+        "timezone": {
+          "description": "Time zone, as a name from the tz database, for example Europe/Berlin.",
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^(UTC|[A-Z][A-Za-z_-]+(/[A-Z0-9][A-Za-z0-9_+-]+){1,2})$"
+        },
+        "hostname": {
+          "description": "The computer's name on the network. Defaults to the id.",
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+        },
+        "autologin": {
+          "description": "Installed systems log their user in without a password (the installer's option starts ticked). The live session always does.",
+          "type": "boolean"
+        },
+        "hidden_apps": {
+          "description": "Menu entries to hide, by desktop file name without .desktop, for example org.gnome.Tour.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"}
+        },
+        "dock": {
+          "description": "Apps pinned to the dock or panel, in order, after the file manager: ids from apps or flathub (since v0.9.0).",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 12,
+          "items": {"type": "string", "minLength": 1, "maxLength": 255}
+        }
+      }
+    },
+    "firefox": {
+      "description": "Firefox's home page and bookmarks, set as policies for everyone. Needs firefox in apps.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "homepage": {
+          "description": "The page Firefox starts with and its Home button opens.",
+          "$ref": "#/$defs/web_address"
+        },
+        "bookmarks": {
+          "description": "Bookmarks on the bookmarks toolbar, in order.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "url"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^\\u0000-\\u001f]+$"},
+              "url": {"$ref": "#/$defs/web_address"}
+            }
+          }
+        }
+      }
+    },
+    "arches": {
+      "description": "Which CPUs to build ISOs for: amd64 (PCs, the default) and arm64 (for example virtual machines on Apple-silicon Macs). Each gets its own ISO.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["amd64", "arm64"]}
+    },
+    "persistence": {
+      "description": "Save files and settings back to the USB stick the live system runs from. Ubuntu-based distros only, for now.",
+      "type": "boolean"
+    },
+    "kiosk": {
+      "description": "Kiosk mode: the computer starts straight into one app, full screen, with no desktop around it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app"],
+      "properties": {
+        "app": {
+          "description": "The app: one of apps, or a Flathub ID from flathub.",
+          "type": "string",
+          "pattern": "^([a-z0-9][a-z0-9-]*|[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*){2,})$"
+        }
+      }
+    },
+    "packages": {
+      "description": "Packages from the base's own archive (Ubuntu's apt or Fedora's dnf), installed into the image.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9+._-]{0,99}$"}
+    },
+    "files": {
+      "description": "Files copied into the image, under /etc or /usr. At most 20 MB in all.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "dest"],
+        "properties": {
+          "src": {
+            "description": "The file, relative to the spec file and inside its folder.",
+            "type": "string",
+            "minLength": 1
+          },
+          "dest": {
+            "description": "Where it goes in the system: an absolute path under /etc or /usr.",
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^/(etc|usr)/[A-Za-z0-9._+@-][A-Za-z0-9._+@/-]*$"
+          },
+          "mode": {
+            "description": "Permissions in octal, for example \"0644\" (the default) or \"0755\".",
+            "type": "string",
+            "pattern": "^0?[0-7]{3}$"
+          }
+        }
+      }
+    },
+    "scripts": {
+      "description": "Shell scripts of the distro's own, relative to the spec file and inside its folder, run in order.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "build": {
+          "description": "Run as root while the image is built, with the network, after packages, apps and files.",
+          "$ref": "#/$defs/script_list"
+        },
+        "first-boot": {
+          "description": "Run once as root on an installed system, before its first login screen.",
+          "$ref": "#/$defs/script_list"
+        },
+        "first-login": {
+          "description": "Run once for each user at their first login, as that user. In the live session, at every start.",
+          "$ref": "#/$defs/script_list"
+        }
+      }
+    },
+    "repos": {
+      "description": "Code from GitHub, fetched at an exact commit and built into the image with its run command.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "commit", "run"],
+        "properties": {
+          "url": {
+            "description": "The repository, as https://github.com/owner/name.",
+            "type": "string",
+            "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
+          },
+          "commit": {
+            "description": "The full 40-character commit to build.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "run": {
+            "description": "Shell commands run as root in the repository's checkout, for example: make install PREFIX=/usr",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "web_address": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "An http or https address.",
+      "pattern": "^https?://[^\\s\"'<>\\\\`{}|^]+$"
+    },
+    "script_list": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

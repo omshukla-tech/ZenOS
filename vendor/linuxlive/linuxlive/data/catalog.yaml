@@ -1,0 +1,190 @@
+# What linuxlive can build. The compiler reads this file, and the spec
+# schema's enums for `base` and `desktop` must match the keys below (a test
+# checks that). scripts/check_catalog.py confirms every package, image and
+# Flatpak named here exists upstream.
+
+bases:
+  ubuntu:
+    label: Ubuntu 26.04 LTS
+    release: "26.04"
+    # Docker's official image, from Amazon's mirror of it (the same digest):
+    # Docker Hub limits anonymous pulls, and builds started together hit it.
+    image: public.ecr.aws/docker/library/ubuntu:26.04
+    # Installed first: a normal Ubuntu system on top of the minimized container image.
+    system_packages: [ubuntu-minimal, ubuntu-standard, systemd-sysv, locales, sudo]
+    # Live boot (casper), boot splash and the Flatpak runtime. Installed before
+    # the kernel so initramfs-tools, which casper needs, is the initramfs tool.
+    live_packages: [initramfs-tools, casper, plymouth, plymouth-theme-spinner, plymouth-theme-ubuntu-text, flatpak, network-manager]
+    # Installed without recommends: the kernel recommends a bootloader, which a
+    # live image does not need and whose postinst expects a real disk.
+    kernel_packages: [linux-image-generic]
+    # Never installed, even when a metapackage recommends them. firefox,
+    # thunderbird and snapd install snaps, which cannot run in a container
+    # build (apps come from Flathub instead). dracut replaces initramfs-tools,
+    # which casper needs. cloud-init only slows a live boot down.
+    blocked_packages: [firefox, thunderbird, snapd, dracut, cloud-init]
+    # Signed boot chain for Secure Boot, taken from these packages.
+    efi_packages: [shim-signed, grub-efi-amd64-signed]
+    # The installer's tools, in the live image (usr/libexec/linuxlive/installer).
+    installer_packages: [gdisk, dosfstools, squashfs-tools, python3-gi, gir1.2-gtk-3.0]
+    # Carried as .debs (resolved against the finished image) and installed by
+    # the installer onto the target disk, where their postinsts find a real one.
+    bootloader_packages: [grub-efi-amd64, grub-efi-amd64-signed, shim-signed, grub-pc-bin, efibootmgr, mokutil]
+    # ARM64 (arches: [arm64] in a spec): the same with arm64's boot chain.
+    # ARM computers have no BIOS, so there is no BIOS GRUB to carry.
+    arm64:
+      efi_packages: [shim-signed, grub-efi-arm64-signed]
+      bootloader_packages: [grub-efi-arm64, grub-efi-arm64-signed, shim-signed, efibootmgr, mokutil]
+
+  fedora:
+    label: Fedora 44
+    release: "44"
+    # Live boot (dmsquash-live), live session setup (livesys) and the boot splash.
+    system_packages: [dracut-live, livesys-scripts, plymouth-theme-spinner, plymouth-plugin-two-step]
+    # The installer's window; bootc (in the image already) does the install.
+    installer_packages: [python3-gobject, gtk3]
+    # Fedora's trademark guidelines ask a distribution that isn't Fedora to
+    # replace Fedora's logos; generic-logos is Fedora's own neutral set.
+    # Each is swapped only when the base image has it.
+    replaced_packages:
+      fedora-logos: generic-logos
+      fedora-logos-httpd: generic-logos-httpd
+
+desktops:
+  gnome:
+    label: GNOME
+    shell_process: gnome-shell
+    ubuntu:
+      packages: [ubuntu-desktop-minimal, gnome-software, gnome-software-plugin-flatpak]
+    fedora:
+      image: quay.io/fedora/fedora-silverblue:44
+      livesys_session: gnome
+
+  kde:
+    label: KDE Plasma
+    shell_process: plasmashell
+    ubuntu:
+      packages: [kde-plasma-desktop, sddm, sddm-theme-breeze, plasma-nm, plasma-discover, plasma-discover-backend-flatpak, konsole, dolphin]
+    fedora:
+      image: quay.io/fedora/fedora-kinoite:44
+      livesys_session: kde
+
+  cinnamon:
+    label: Cinnamon
+    shell_process: cinnamon
+    # Cinnamon runs on X11 and logs in through LightDM. lightdm only recommends
+    # the X server on Ubuntu, so it is named here. So is printing (CUPS): the
+    # panel's printers applet runs lpstat, lpq and system-config-printer, and
+    # without lpstat its helper, lpstat-a.py, crashes at every login, which
+    # Ubuntu reports to the user as an internal error.
+    ubuntu:
+      packages: [cinnamon-core, lightdm, slick-greeter, xserver-xorg, cups, cups-bsd, system-config-printer, gnome-software, gnome-software-plugin-flatpak]
+    # Fedora has no Cinnamon Atomic image, so Cinnamon goes onto base-atomic,
+    # the image Silverblue and Kinoite are built from. dnf in bootc images may
+    # skip weak dependencies, so the recommended pieces are named too.
+    # base-atomic has CUPS, and cinnamon requires its client (lpstat, lpq, lp,
+    # cancel); system-config-printer, which the applet and System Settings'
+    # Printers open, and cups-pk-helper come with Fedora's own Cinnamon spin.
+    fedora:
+      image: quay.io/fedora-ostree-desktops/base-atomic:44
+      packages: [cinnamon, cinnamon-control-center, lightdm, slick-greeter, xorg-x11-drv-libinput, gnome-terminal, gnome-software, flatpak, system-config-printer, cups-pk-helper]
+      livesys_session: cinnamon
+
+# Apps are installed from Flathub, so one ID works on every base. kiosk_args
+# go after the app when it runs in kiosk mode; arches limits an app Flathub
+# builds for fewer CPUs (check_catalog.py checks it against Flathub).
+apps:
+  firefox: {name: Firefox, flatpak: org.mozilla.firefox, kiosk_args: [--kiosk]}
+  chromium: {name: Chromium, flatpak: org.chromium.Chromium, kiosk_args: [--kiosk, --noerrdialogs]}
+  thunderbird: {name: Thunderbird, flatpak: org.mozilla.thunderbird, arches: [amd64]}
+  libreoffice: {name: LibreOffice, flatpak: org.libreoffice.LibreOffice}
+  vlc: {name: VLC, flatpak: org.videolan.VLC}
+  gimp: {name: GIMP, flatpak: org.gimp.GIMP}
+  inkscape: {name: Inkscape, flatpak: org.inkscape.Inkscape}
+  krita: {name: Krita, flatpak: org.kde.krita}
+  blender: {name: Blender, flatpak: org.blender.Blender, arches: [amd64]}
+  audacity: {name: Audacity, flatpak: org.audacityteam.Audacity}
+  obs-studio: {name: OBS Studio, flatpak: com.obsproject.Studio, arches: [amd64]}
+  kdenlive: {name: Kdenlive, flatpak: org.kde.kdenlive}
+  vscode: {name: Visual Studio Code, flatpak: com.visualstudio.code}
+  steam: {name: Steam, flatpak: com.valvesoftware.Steam, arches: [amd64]}
+  lutris: {name: Lutris, flatpak: net.lutris.Lutris, arches: [amd64]}
+  heroic: {name: Heroic Games Launcher, flatpak: com.heroicgameslauncher.hgl, arches: [amd64]}
+  discord: {name: Discord, flatpak: com.discordapp.Discord, arches: [amd64]}
+  gcompris: {name: GCompris, flatpak: org.kde.gcompris}
+  tuxpaint: {name: Tux Paint, flatpak: org.tuxpaint.Tuxpaint}
+  flatseal: {name: Flatseal, flatpak: com.github.tchx84.Flatseal}
+
+# Languages a spec can set (settings.language), as glibc locales. Ubuntu's
+# translations come in language packs: language-pack-<ubuntu> for the base,
+# -gnome- for GNOME and GTK programs (GNOME and Cinnamon), -kde- for KDE, and
+# cinnamon-l10n for Cinnamon itself. Fedora's come with the programs; its
+# langpacks-<fedora> adds the locale, fonts and spelling. ubuntu_fonts are
+# for scripts Ubuntu's desktops do not bring fonts for.
+languages:
+  en_US: {label: English (United States), ubuntu: en, fedora: en}
+  en_GB: {label: English (United Kingdom), ubuntu: en, fedora: en_GB}
+  en_CA: {label: English (Canada), ubuntu: en, fedora: en}
+  en_AU: {label: English (Australia), ubuntu: en, fedora: en}
+  de_DE: {label: Deutsch (Deutschland), ubuntu: de, fedora: de}
+  de_AT: {label: Deutsch (Österreich), ubuntu: de, fedora: de}
+  de_CH: {label: Deutsch (Schweiz), ubuntu: de, fedora: de}
+  fr_FR: {label: Français (France), ubuntu: fr, fedora: fr}
+  fr_CA: {label: Français (Canada), ubuntu: fr, fedora: fr}
+  es_ES: {label: Español (España), ubuntu: es, fedora: es}
+  es_MX: {label: Español (México), ubuntu: es, fedora: es}
+  it_IT: {label: Italiano, ubuntu: it, fedora: it}
+  pt_BR: {label: Português (Brasil), ubuntu: pt, fedora: pt_BR}
+  pt_PT: {label: Português (Portugal), ubuntu: pt, fedora: pt}
+  nl_NL: {label: Nederlands, ubuntu: nl, fedora: nl}
+  sv_SE: {label: Svenska, ubuntu: sv, fedora: sv}
+  da_DK: {label: Dansk, ubuntu: da, fedora: da}
+  nb_NO: {label: Norsk bokmål, ubuntu: nb, fedora: nb}
+  fi_FI: {label: Suomi, ubuntu: fi, fedora: fi}
+  pl_PL: {label: Polski, ubuntu: pl, fedora: pl}
+  cs_CZ: {label: Čeština, ubuntu: cs, fedora: cs}
+  tr_TR: {label: Türkçe, ubuntu: tr, fedora: tr}
+  uk_UA: {label: Українська, ubuntu: uk, fedora: uk}
+  ru_RU: {label: Русский, ubuntu: ru, fedora: ru}
+  ja_JP: {label: 日本語, ubuntu: ja, fedora: ja, ubuntu_fonts: [fonts-noto-cjk]}
+  zh_CN: {label: 中文（简体）, ubuntu: zh-hans, fedora: zh_CN, ubuntu_fonts: [fonts-noto-cjk]}
+  ko_KR: {label: 한국어, ubuntu: ko, fedora: ko, ubuntu_fonts: [fonts-noto-cjk]}
+
+# Keyboard layouts a spec can set (settings.keyboard), as XKB layout names.
+keyboards:
+  us: English (US)
+  gb: English (UK)
+  ie: Irish
+  de: German
+  ch: Swiss German
+  fr: French
+  be: Belgian
+  ca: French (Canada)
+  es: Spanish
+  latam: Spanish (Latin American)
+  it: Italian
+  pt: Portuguese
+  br: Portuguese (Brazil)
+  nl: Dutch
+  se: Swedish
+  dk: Danish
+  "no": Norwegian  # quoted: YAML reads a bare no as false
+  fi: Finnish
+  pl: Polish
+  cz: Czech
+  tr: Turkish
+  ua: Ukrainian
+  ru: Russian
+  jp: Japanese
+  kr: Korean
+
+# Kiosk mode (kiosk in a spec): Cage, a Wayland compositor that shows one
+# app full screen, started on the first console instead of the login screen.
+kiosk:
+  ubuntu: [cage, xwayland]
+  fedora: [cage, xorg-x11-server-Xwayland]
+# Bases whose Cage is older than 0.3.0, which crashes when a Wayland app asks
+# for full screen before its window shows (Firefox's --kiosk does; Cage
+# 0.3.0 fixed it): Ubuntu 26.04 has 0.2.1. There the kiosk app runs through
+# Xwayland instead, which takes another path.
+kiosk_x11: [ubuntu]

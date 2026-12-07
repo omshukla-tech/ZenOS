@@ -1,0 +1,21 @@
+# Example spec: Lawn Darts Linux, Fedora 44 with Cinnamon. CI builds this one and boots it.
+# The art comes from scripts/make_lawndarts_assets.py; see assets/lawndarts/CREDITS.md.
+schema_version: 1
+name: Lawn Darts Linux
+version: "0.1"
+base: fedora
+desktop: cinnamon
+apps:
+  - firefox
+  - vlc
+branding:
+  wallpaper: assets/lawndarts/wallpaper.png
+  logo: assets/lawndarts/logo.png
+  accent_color: "#e0661f"
+  # A boot splash of its own (since v0.9.0): see scripts/make_splash_example.py.
+  splash:
+    script: assets/lawndarts/splash/lawndarts.script
+    images:
+      - assets/lawndarts/splash/dart.png
+      - assets/lawndarts/splash/bar.png
+      - assets/lawndarts/splash/bar-bg.png
