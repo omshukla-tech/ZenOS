@@ -9,6 +9,8 @@ on:
       - README.md
       - SOURCE_CODE.md
       - docs/**
+      - website/**
+      - .github/workflows/sync-live-website.yml
   schedule:
     - cron: "41 6 7 * *"
   workflow_dispatch:
